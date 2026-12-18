@@ -15,6 +15,34 @@ own history. Once it can, the answer costs nothing, works offline, and never
 leaves the laptop. distill does the watching, training and
 testing for you, and only hands a task over when the tests say it's ready.
 
+## Try capture without a model
+
+Want to inspect what gets saved before setting up training? This local demo
+sends a synthetic response through the real proxy, scrubs a made-up token,
+and groups the capture as a commit-message task.
+
+```bash
+git clone https://github.com/modelpath-dev/Distill
+cd Distill
+python3 -m venv .venv   # Python 3.12+
+.venv/bin/python -m pip install .
+.venv/bin/python examples/capture_demo.py
+```
+
+```text
+Teacher reply: fix: handle empty input
+Reply passed through unchanged: yes
+Captured examples: 1
+Stored prompt: Write a commit message for: handle empty input. Token: <SECRET_1>
+Task: commit-message (collecting)
+```
+
+The [demo](examples/capture_demo.py) runs on Mac or Linux without a GPU, API
+key, model download, or configuration changes. Installation downloads Python
+dependencies; the demo itself runs offline. It uses a temporary database and
+removes it on exit. The teacher reply is synthetic: this demonstrates capture
+and grouping, not trained-model quality or readiness.
+
 ## Quick start (Apple Silicon Mac)
 
 ```bash
