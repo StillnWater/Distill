@@ -92,7 +92,7 @@ distill status
 
 Groups what's been captured into task types and shows how many examples each
 has. Common chores (commit messages, PR descriptions, changelog entries, release notes,
-docstrings, unit tests, lint fixes, explanations) are detected directly.
+docstrings, type hints, unit tests, lint fixes, explanations) are detected directly.
 A small local embedding model groups the remaining tasks as `cluster-N` until you name one with
 `distill tasks rename cluster-N <name>`. Steps of multi-step agent sessions
 (including server-side tools like web search) and follow-up turns are grouped as

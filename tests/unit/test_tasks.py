@@ -5,7 +5,7 @@ import pytest
 from typer.testing import CliRunner
 
 import distill
-from distill import config, store, tasks
+from distill import checks, config, store, tasks
 from distill.cli import app
 
 
@@ -33,6 +33,16 @@ LABELLED = [
     ("Fix the mypy errors in models.py", "lint-fix"),
     ("fix these eslint warnings", "lint-fix"),
     ("Fix the type errors reported by pyright", "lint-fix"),
+    ("Add type hints to this function", "type-hints"),
+    ("Add type annotations to utils.py", "type-hints"),
+    ("Please add missing type hints to this code", "type-hints"),
+    ("Could you write a type annotation for this parameter?", "type-hints"),
+    ("Fix the type errors", "lint-fix"),
+    ("Explain type hints", "explain"),
+    ("Write tests for the type hints parser", "unit-test"),
+    ("Add a type annotation parser", None),
+    ("Add a type hints generator", None),
+    ("Don't add type hints here", None),
     ("Explain this regex", "explain"),
     ("What does this function do?", "explain"),
     ("Summarize the following file", "explain"),
@@ -75,6 +85,14 @@ LABELLED = [
 @pytest.mark.parametrize(("text", "want"), LABELLED)
 def test_detectors(text, want):
     assert tasks.detect(anth(text)) == want
+
+
+def test_type_hints_route_enables_code_parse_check():
+    result = tasks.route(
+        anth("Add type hints to this function"), {"content": [{"type": "text", "text": "ok"}]}
+    )
+    assert result == ("builtin:type-hints", "type-hints")
+    assert result[1] in checks.CODE_TASKS
 
 
 def test_detector_ignores_system_reminders():
