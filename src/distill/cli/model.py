@@ -29,7 +29,7 @@ def ls(precision: Prec = typer.Option(None, help="Default: from config")) -> Non
     if prec is None:
         try:
             prec = config.load().precision
-        except FileNotFoundError:
+        except config.MissingConfigError:
             prec = "4bit"
     out.print(table(hw.detect().mem_gb, prec))
 

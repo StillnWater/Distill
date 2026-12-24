@@ -242,6 +242,8 @@ hook does nothing.
 | `distill export <task> [-o dir]` | Write the trained model out as an mlx-lm (transformers on Linux) model directory |
 
 Set `DISTILL_HOME` to keep config and data somewhere other than `~/.distill`.
+Missing or invalid config files are reported as a single error line (exit 1);
+`distill model list` still works before initialization.
 The `fallback` and `scrub_secrets` settings from 0.1.x configs did nothing and
 are now ignored: scrubbing is always on, and the cloud model is never replaced in
 the proxy.
