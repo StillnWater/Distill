@@ -157,6 +157,28 @@ Code tasks also need the trained model's code to parse on at least
 Slack, see `notify`) the first time a task gets there; if it can't be sent, the
 next passing test tries again.
 
+## Train on your git history
+
+Captures take a while to build up, but every commit you've made is already an
+example: a diff and the message you wrote for it. This trains a commit message
+model on them today:
+
+```bash
+git clone https://github.com/modelpath-dev/Distill && cd Distill
+uv venv -p 3.12 && source .venv/bin/activate
+uv pip install '.[mlx]'                   # '.[cuda]' on Linux with an NVIDIA GPU
+export DISTILL_HOME=~/.distill-commits    # keeps this apart from your captures
+distill init --yes
+python examples/commit_history.py path/to/your/repo
+distill train commit-message
+distill eval commit-message
+```
+
+[The script](examples/commit_history.py) saves your latest 240 commits, with
+secrets replaced as usual. It leaves out merges, bots, subjects over 50 characters
+and diffs over 6,000 characters. You need about 200 commits that fit, because a
+task can only pass with at least 30 held out for testing.
+
 ## Hand a task to the local model
 
 ```bash
