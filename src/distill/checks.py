@@ -40,9 +40,23 @@ def _json(s: str):
         return None
 
 
+# A conversational introduction, not a commit subject. Keep the colon specific
+# to the label so valid subjects containing or ending in a colon still pass.
+COMMIT_MESSAGE_PREAMBLE = re.compile(
+    r"^(?:(?:sure|certainly|of course)[!,.]?\s+)?"
+    r"(?:here(?:['’]s|\s+is)\s+(?:a|the|your)\s+(?:suggested\s+)?commit message"
+    r"(?:\s+for\s+[^:]+)?|commit message)\s*:",
+    re.IGNORECASE,
+)
+
+
 def commit_message(s: str) -> bool:
     first = s.strip().splitlines()[0] if s.strip() else ""
-    return 0 < len(first) <= 72 and not first.startswith(("#", "*", "`", "-"))
+    return (
+        0 < len(first) <= 72
+        and not first.startswith(("#", "*", "`", "-"))
+        and not COMMIT_MESSAGE_PREAMBLE.match(first)
+    )
 
 
 def pr_description(s: str) -> bool:

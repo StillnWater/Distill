@@ -187,8 +187,9 @@ it still includes model names.
   still be luck, so `distill eval` also shows a 95% range for it. If the range
   includes zero, the improvement may not be real. The range doesn't change the
   ready rule, and older tests show none.
-- **format**: task checks include the length of a commit message's subject,
-  whether a PR description opens with text rather than a heading or code fence,
+- **format**: task checks include the length of a commit message's subject and
+  whether it starts with a conversational introduction, whether a PR
+  description opens with text rather than a heading or code fence,
   and whether a function or class has a docstring (Python) or a JSDoc comment
   (JavaScript and TypeScript). Tasks without a dedicated check follow the cloud
   model's answer shape (for example, the same JSON keys or a single line).
