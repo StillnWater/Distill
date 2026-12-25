@@ -40,12 +40,14 @@ def _json(s: str):
         return None
 
 
-# A conversational introduction, not a commit subject. Keep the colon specific
-# to the label so valid subjects containing or ending in a colon still pass.
+# A chatty opening can fill a line by itself. On the same line as the
+# subject, only reject a commit message label ("Commit message: fix ...").
 COMMIT_MESSAGE_PREAMBLE = re.compile(
-    r"^(?:(?:sure|certainly|of course)[!,.]?\s+)?"
-    r"(?:here(?:['’]s|\s+is)\s+(?:a|the|your)\s+(?:suggested\s+)?commit message"
-    r"(?:\s+for\s+[^:]+)?|commit message)\s*:",
+    r"(?:sure|certainly|of course)[.!]?$"
+    r"|(?:sure|certainly|of course|here(?:['’]s| is| are)|to (?:create|write|summari[sz]e))\b.*:$"
+    r"|(?:(?:sure|certainly|of course)[!,.]?\s+)?"
+    r"(?:here(?:['’]s|\s+is)\s+(?:a|the|your)\s+[^:]*?)?"
+    r"(?:suggested )?commit message(?:\s+for\s+[^:]+)?\s*:",
     re.IGNORECASE,
 )
 
