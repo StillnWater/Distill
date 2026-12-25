@@ -58,6 +58,8 @@ class Config:
         def bad(key, val):
             raise ConfigError(f"config: bad value for {key}: {val!r}")
 
+        if not isinstance(self.model, str) or not self.model.strip():
+            bad("model", self.model)
         if self.precision not in PRECISIONS:
             bad("precision", self.precision)
         if self.engine not in ENGINES:
@@ -121,7 +123,8 @@ def load(p: Path | None = None) -> Config:
         raise ConfigError(f"config: cannot read {p}: {e}") from e
     try:
         raw = yaml.safe_load(text)
-    except yaml.YAMLError as e:
+    except (yaml.YAMLError, ValueError, OverflowError) as e:
+        # PyYAML can raise a plain ValueError when converting a date.
         mark = getattr(e, "problem_mark", None)
         where = f" (line {mark.line + 1}, column {mark.column + 1})" if mark else ""
         raise ConfigError(f"config: invalid YAML in {p}{where}") from e

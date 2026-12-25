@@ -103,6 +103,9 @@ def test_missing_config_cli(tmp_path, monkeypatch, capsys, args):
     [
         ("min_exmples: 50", "unknown keys: min_exmples"),
         ("ready: [", "invalid YAML"),
+        ("model: 2026-02-31", "invalid YAML"),
+        ("model: []", "bad value for model"),
+        ("model: '  '", "bad value for model"),
         ("proxy_port: nope", "bad value for proxy_port"),
         ("capture: null", "bad value for capture"),
         ("ready: [1]", "expected a mapping"),
