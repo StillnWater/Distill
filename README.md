@@ -303,8 +303,8 @@ for task in json.load(sys.stdin)["tasks"]:
 
 `distill model list --json` returns an array of catalog entries without
 downloading model weights or requiring `distill init`. Use Python's standard
-library to print the model keys and estimated download sizes for the entries
-that fit this machine:
+library to print the model keys and estimated weight sizes at the selected
+precision for the entries that fit this machine:
 
 ```sh
 distill model list --precision 4bit --json | python -c '
@@ -320,7 +320,9 @@ for model in models:
 
 Change `--precision 4bit` to `--precision 8bit` to compare estimated sizes and fit.
 The example also handles an empty array or a catalog with no fitting models.
-`size_gb` is the estimated download size, not the training memory requirement.
+`size_gb` estimates the weight size at the selected precision, not the training
+memory requirement. On CUDA, distill downloads the full-precision model and
+quantizes it on load, so the download can be larger than `size_gb`.
 The `fits` flag uses a rough training-memory budget (three times the weight
 size plus 4 GB for the OS); actual memory use can vary. A fitting model is a
 candidate, not a guarantee that training will succeed.
