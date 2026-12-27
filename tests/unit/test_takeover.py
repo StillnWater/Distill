@@ -4,6 +4,7 @@ import signal
 import subprocess
 
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from distill import config, engine, store, tasks, train
@@ -95,9 +96,11 @@ def test_run_rejects_invalid_max_tokens_before_lookup(tmp_path, monkeypatch, val
     monkeypatch.setenv("HF_HUB_OFFLINE", "0")
     r = R.invoke(app, ["run", "commit-message", "diff", "--max-tokens", value])
     assert r.exit_code == 2, r.output
-    assert "--max-tokens" in r.output
-    assert "greater than or equal to 1" in r.output or "x>=1" in r.output
-    assert "no task named" not in r.output
+    # Typer highlights option fragments separately on color-enabled terminals.
+    message = Text.from_ansi(r.output).plain
+    assert "--max-tokens" in message
+    assert "greater than or equal to 1" in message or "x>=1" in message
+    assert "no task named" not in message
     assert not home.exists()
     assert os.environ["HF_HUB_OFFLINE"] == "0"
 
@@ -109,7 +112,7 @@ def test_run_rejects_invalid_max_tokens_before_generation(env, fake_model, value
     assert R.invoke(app, ["approve", "commit-message"]).exit_code == 0
     r = R.invoke(app, ["run", "commit-message", "diff", "--max-tokens", value])
     assert r.exit_code == 2, r.output
-    assert "--max-tokens" in r.output
+    assert "--max-tokens" in Text.from_ansi(r.output).plain
     assert not fake_model
 
 
