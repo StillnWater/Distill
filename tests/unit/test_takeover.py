@@ -6,7 +6,7 @@ import subprocess
 import pytest
 from typer.testing import CliRunner
 
-from distill import config, engine, store, tasks
+from distill import config, engine, store, tasks, train
 from distill.cli import app, takeover
 
 R = CliRunner()
@@ -58,7 +58,7 @@ def fake_model(monkeypatch):
     )
 
     def gen(repo, adapter, msgs, max_tokens, precision):
-        calls.append((str(adapter), msgs[0]["content"], os.environ.get("HF_HUB_OFFLINE")))
+        calls.append((str(adapter), msgs[0]["content"], os.environ.get("HF_HUB_OFFLINE"), max_tokens))
         return "Fix the parser"
 
     monkeypatch.setattr(engine, "generate", gen)
@@ -85,7 +85,42 @@ def test_run_uses_the_approved_adapter_offline(env, fake_model):
     r = R.invoke(app, ["run", "commit-message"], input="Write a commit message for: x")
     assert r.exit_code == 0, r.output
     assert r.stdout.strip() == "Fix the parser"
-    assert fake_model == [("/a1", "Write a commit message for: x", "1")]
+    assert fake_model == [("/a1", "Write a commit message for: x", "1", train.MAX_NEW)]
+
+
+@pytest.mark.parametrize("value", ["0", "-1"])
+def test_run_rejects_invalid_max_tokens_before_lookup(tmp_path, monkeypatch, value):
+    home = tmp_path / "empty-home"
+    monkeypatch.setenv("DISTILL_HOME", str(home))
+    monkeypatch.setenv("HF_HUB_OFFLINE", "0")
+    r = R.invoke(app, ["run", "commit-message", "diff", "--max-tokens", value])
+    assert r.exit_code == 2, r.output
+    assert "--max-tokens" in r.output
+    assert "greater than or equal to 1" in r.output or "x>=1" in r.output
+    assert "no task named" not in r.output
+    assert not home.exists()
+    assert os.environ["HF_HUB_OFFLINE"] == "0"
+
+
+@pytest.mark.parametrize("value", ["0", "-1"])
+def test_run_rejects_invalid_max_tokens_before_generation(env, fake_model, value):
+    db, tid = env
+    evaluated(db, tid, 1)
+    assert R.invoke(app, ["approve", "commit-message"]).exit_code == 0
+    r = R.invoke(app, ["run", "commit-message", "diff", "--max-tokens", value])
+    assert r.exit_code == 2, r.output
+    assert "--max-tokens" in r.output
+    assert not fake_model
+
+
+@pytest.mark.parametrize(("args", "expected"), [(["--max-tokens", "1"], 1), ([], train.MAX_NEW)])
+def test_run_allows_valid_max_tokens(env, fake_model, args, expected):
+    db, tid = env
+    evaluated(db, tid, 1)
+    assert R.invoke(app, ["approve", "commit-message"]).exit_code == 0
+    r = R.invoke(app, ["run", "commit-message", "diff", *args])
+    assert r.exit_code == 0, r.output
+    assert fake_model == [("/a1", "diff", "1", expected)]
 
 
 def test_run_loads_the_base_at_the_approved_precision(env, monkeypatch):

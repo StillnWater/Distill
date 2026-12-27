@@ -136,7 +136,7 @@ def rollback(task: str) -> None:
 def run(
     task: str,
     text: str = typer.Argument(None, help="Input (default: read stdin)"),
-    max_tokens: int = typer.Option(train.MAX_NEW, "--max-tokens"),
+    max_tokens: int = typer.Option(train.MAX_NEW, "--max-tokens", min=1),
 ) -> None:
     """Run the trained local model directly (used by git hooks and scripts)."""
     os.environ["HF_HUB_OFFLINE"] = "1"  # the model is already downloaded; never phone home
