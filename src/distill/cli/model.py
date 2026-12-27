@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from distill import config, hw, models
 
@@ -62,8 +63,11 @@ def set_(key: str, precision: Prec = typer.Option(None)) -> None:
     cfg.precision = precision or cfg.precision
     try:
         models.repo(key, cfg.precision, hw.detect().mem_gb, cfg.engine)
-    except (KeyError, ValueError) as e:
-        out.print(f"[red]{e}[/red]")
+    except KeyError as e:
+        out.print(Text(f"{e}; see `distill model list`", style="red"))
+        raise typer.Exit(2) from None
+    except ValueError as e:
+        out.print(Text(str(e), style="red"))
         raise typer.Exit(2) from None
     cfg.model = key
     config.save(cfg)

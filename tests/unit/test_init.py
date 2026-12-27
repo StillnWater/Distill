@@ -81,8 +81,19 @@ def test_model_set(env):
     r = run(app, ["model", "set", "qwen2.5-coder-3b"])
     assert r.exit_code == 0, r.output
     assert config.load().model == "qwen2.5-coder-3b"
-    assert run(app, ["model", "set", "nonsense"]).exit_code != 0
-    assert config.load().model == "qwen2.5-coder-3b"
+
+
+@pytest.mark.parametrize("key", ["qwen3-4", "qwen3-[small]", "qwen3-[bold]"])
+def test_model_set_unknown_key(env, key):
+    assert run(app, ["init", "-y", "--no-download"]).exit_code == 0
+    assert run(app, ["model", "set", "qwen2.5-coder-3b"]).exit_code == 0
+    previous = config.path().read_bytes()
+    r = run(app, ["model", "set", key, "--precision", "8bit"])
+    assert r.exit_code == 2, r.output
+    assert f"unknown model: {key}" in " ".join(r.output.split())
+    assert "distill model list" in " ".join(r.output.split())
+    assert config.path().read_bytes() == previous
+    assert env == []
 
 
 def test_fits():
@@ -152,8 +163,12 @@ def test_model_list_json_precision(env):
 def test_model_set_too_big(env, monkeypatch):
     run(app, ["init", "-y", "--no-download"])
     small_mac(monkeypatch, 8)
-    assert run(app, ["model", "set", "qwen2.5-coder-7b"]).exit_code == 2
-    assert config.load().model == "qwen3-4b"
+    previous = config.path().read_bytes()
+    r = run(app, ["model", "set", "qwen2.5-coder-7b"])
+    assert r.exit_code == 2, r.output
+    assert "needs more memory than this machine has; see `distill model list`" in " ".join(r.output.split())
+    assert config.path().read_bytes() == previous
+    assert env == []
 
 
 def test_init_asks_where_you_code(env):
