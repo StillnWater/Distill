@@ -179,6 +179,27 @@ def test_model_list_json_precision(env):
     assert env == []
 
 
+def test_model_list_json_saved_precision_override(env):
+    config.save(config.Config(precision="8bit"))
+    previous = config.path().read_bytes()
+
+    for flags, precision in (([], "8bit"), (["--precision", "4bit"], "4bit"), ([], "8bit")):
+        r = run(app, ["model", "list", "--json", *flags])
+        assert r.exit_code == 0, r.output
+        assert json.loads(r.stdout) == [
+            {
+                "key": m.key,
+                "name": m.name,
+                "precision": precision,
+                "size_gb": m.sizes[precision],
+                "fits": models.fits(m, precision, 16),
+            }
+            for m in models.CATALOG
+        ]
+        assert config.path().read_bytes() == previous
+        assert env == []
+
+
 def test_model_set_too_big(env, monkeypatch):
     run(app, ["init", "-y", "--no-download"])
     small_mac(monkeypatch, 8)
