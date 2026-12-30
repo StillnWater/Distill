@@ -175,18 +175,20 @@ def test_model_list_without_config(tmp_path, monkeypatch, capsys, fixed_machine)
     assert "Model" in capsys.readouterr().out
 
 
-def test_model_list_shows_catalog_keys_without_config(tmp_path, monkeypatch, capsys, fixed_machine):
+@pytest.mark.parametrize("columns", [60, 80])
+def test_model_list_shows_catalog_keys_without_config(tmp_path, monkeypatch, capsys, fixed_machine, columns):
     from distill import models
     from distill.cli import main
 
     monkeypatch.setenv("DISTILL_HOME", str(tmp_path))
+    monkeypatch.setenv("COLUMNS", str(columns))
     monkeypatch.setattr("sys.argv", ["distill", "model", "list"])
     with pytest.raises(SystemExit) as exc:
         main()
     assert exc.value.code == 0
     lines = capsys.readouterr().out.splitlines()
     for i, m in enumerate(models.CATALOG, 1):
-        assert any(line.startswith(f" {i})") and m.key in line for line in lines), m.key
+        assert any(line.split()[:2] == [f"{i})", m.key] for line in lines), m.key
 
 
 def test_cli_unrelated_value_error_propagates(monkeypatch):
