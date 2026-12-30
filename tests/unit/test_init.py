@@ -247,6 +247,47 @@ def test_init_app_flag_keeps_terminal(env):
     assert config.load().apps == ["terminal", "t3"]
 
 
+def test_init_repeated_apps(env):
+    r = run(
+        app,
+        [
+            "init",
+            "-y",
+            "--no-download",
+            "--app",
+            "t3",
+            "--app",
+            "cursor",
+            "--app",
+            "t3",
+            "--app",
+            "terminal",
+            "--app",
+            "cursor",
+            "--app",
+            "terminal",
+        ],
+    )
+    assert r.exit_code == 0, r.output
+    assert config.load().apps == ["terminal", "t3", "cursor"]
+    assert env == []
+
+
+def test_init_unknown_app_preserves_existing_config(env):
+    assert run(app, ["init", "-y", "--no-download"]).exit_code == 0
+    cfg = config.load()
+    cfg.apps = ["terminal", "t3", "t3"]
+    config.save(cfg)
+    previous = config.path().read_bytes()
+    assert config.load().apps == ["terminal", "t3", "t3"]
+
+    r = run(app, ["init", "-y", "--no-download", "--app", "unknown", "--app", "unknown"])
+    assert r.exit_code == 2, r.output
+    assert "bad value for apps: 'unknown'" in " ".join(r.output.split())
+    assert config.path().read_bytes() == previous
+    assert env == []
+
+
 def test_custom_model_must_be_on_hugging_face(env, monkeypatch):
     known = {"me/real-model": True, "me/typo": False}
     monkeypatch.setattr(models, "on_hub", lambda repo: known.get(repo))

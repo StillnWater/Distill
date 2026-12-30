@@ -100,7 +100,7 @@ def run(
         srcs = [s for s in config.SOURCES if Confirm.ask(f"Capture {s}?", default=s != "api")]
 
     if app:
-        apps = ["terminal", *(a for a in app if a != "terminal")]
+        apps = list(dict.fromkeys(["terminal", *app]))
     else:
         apps = ["terminal"] if yes else ask_apps()
 
