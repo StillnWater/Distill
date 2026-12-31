@@ -91,6 +91,18 @@ def test_init_blank_model_keeps_existing_config(env, blank):
     assert env == []
 
 
+def test_init_declining_overwrite_keeps_existing_config(env):
+    config.save(config.Config(model="qwen2.5-coder-3b", precision="8bit", capture=["codex"], notify="none"))
+    previous = config.path().read_bytes()
+
+    r = run(app, ["init"], input="n\n")
+
+    assert "Config exists. Overwrite?" in r.output
+    assert r.exit_code == 0, r.output
+    assert config.path().read_bytes() == previous
+    assert env == []
+
+
 def test_init_bad_model_writes_nothing(env):
     r = run(app, ["init", "-y", "--model", "gpt-9"])
     assert r.exit_code == 2
