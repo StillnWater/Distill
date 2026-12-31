@@ -378,6 +378,22 @@ def test_detect_linux_gpu(monkeypatch):
     assert (hw.detect().mem_gb, hw.detect().engine) == (32.0, None)
 
 
+def test_detect_linux_gpu_timeout(monkeypatch):
+    import subprocess
+
+    def slow_gpu(cmd, *, timeout, **kwargs):
+        assert cmd[0] == "nvidia-smi"
+        assert 0 < timeout <= 5
+        raise subprocess.TimeoutExpired(cmd, timeout)
+
+    monkeypatch.setattr(hw.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(hw.platform, "processor", lambda: "Test CPU")
+    monkeypatch.setattr(hw, "_linux_mem", lambda: 32.0)
+    monkeypatch.setattr(hw.subprocess, "run", slow_gpu)
+    m = hw.detect()
+    assert (m.chip, m.mem_gb, m.engine) == ("Test CPU", 32.0, None)
+
+
 @pytest.mark.parametrize("output", ["24564", "  , 24564"])
 def test_detect_linux_gpu_malformed_output(monkeypatch, output):
     import subprocess
