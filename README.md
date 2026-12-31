@@ -247,8 +247,8 @@ hook does nothing.
 | Command | What it does |
 |---|---|
 | `distill init` | Detect hardware, pick a model, download it, write config |
-| `distill model list [--json]` | Show models and whether they fit this machine |
-| `distill model set <key>` | Switch model (catalog key or `org/repo`) |
+| `distill model list [--precision <precision>] [--json]` | Show models and whether they fit this machine |
+| `distill model set <key> [--precision <precision>]` | Switch model (catalog key or `org/repo`) and optionally save a new precision |
 | `distill start` | Start the capture proxy and hook up Claude Code / Codex |
 | `distill stop` | Stop the proxy and restore their config |
 | `distill status [--json]` | Task types, example counts, readiness |
@@ -330,6 +330,21 @@ quantizes it on load, so the download can be larger than `size_gb`.
 The `fits` flag uses a rough training-memory budget (three times the weight
 size plus 4 GB for the OS); actual memory use can vary. A fitting model is a
 candidate, not a guarantee that training will succeed.
+
+The `--precision` flag on `model list` is a preview: it changes the size and fit
+estimates for that listing only, without saving anything. Without the flag,
+the listing uses your saved precision, or `4bit` before initialization.
+
+```sh
+distill model list --precision 8bit
+# After distill init, if qwen2.5-coder-3b shows Fits? yes:
+distill model set qwen2.5-coder-3b --precision 8bit
+```
+
+On success, `model set` saves both the model key and precision. A later
+`distill model list` uses that saved precision by default. If the catalog model
+doesn't fit at the requested precision, the switch fails and leaves the saved
+settings unchanged. Omit `--precision` on `model set` to keep the current precision.
 
 ## Privacy
 
