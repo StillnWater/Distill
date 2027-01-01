@@ -379,10 +379,10 @@ def test_detect_linux_gpu(monkeypatch):
     import subprocess
 
     monkeypatch.setattr(hw.platform, "system", lambda: "Linux")
-    smi = "NVIDIA GeForce RTX 4090, 24564\nNVIDIA GeForce RTX 4090, 24564\n"
+    smi = "Test GPU A, 8192\nTest GPU B, 24576\n"
     monkeypatch.setattr(hw.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=smi))
     m = hw.detect()
-    assert (m.chip, round(m.mem_gb), m.engine) == ("NVIDIA GeForce RTX 4090", 24, "cuda")
+    assert (m.chip, m.mem_gb, m.engine) == ("Test GPU A", 8.0, "cuda")
 
     def missing(*a, **k):
         raise FileNotFoundError("nvidia-smi")
