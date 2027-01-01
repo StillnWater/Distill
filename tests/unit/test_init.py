@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -62,7 +63,8 @@ def test_init_shows_config_path_with_brackets(env, tmp_path, monkeypatch, folder
     r = run(app, ["init", "-y", "--no-download"])
     assert r.exit_code == 0, r.output
     assert (tmp_path / folder / "config.yaml").exists()
-    assert f"Config saved to {folder}/config.yaml" in r.output
+    expected_path = Path(folder) / "config.yaml"
+    assert f"Config saved to {expected_path}" in r.output
 
 
 def test_init_custom_repo(env):
