@@ -451,6 +451,23 @@ def test_status_cli(tmp_path, monkeypatch):
     assert "stays on claude-opus-5-5" in lines["other"]
 
 
+@pytest.mark.parametrize("teacher", ["demo[red]", "demo[/red]"])
+def test_status_literal_teacher_name(tmp_path, monkeypatch, teacher):
+    monkeypatch.setenv("DISTILL_HOME", str(tmp_path))
+    monkeypatch.setattr(tasks, "embed", fake_embed)
+    config.save(config.Config())
+    db = store.connect()
+    cid = add(db, anth("x"), {"content": [{"type": "tool_use", "id": "t", "name": "Bash", "input": {}}]})
+    db.execute("update captures set model = ? where id = ?", (teacher, cid))
+    db.commit()
+    db.close()
+
+    result = CliRunner().invoke(app, ["status"], env={"COLUMNS": "140"})
+    assert result.exit_code == 0, result.exception
+    other = next(line for line in result.output.splitlines() if line.lstrip().startswith("other (complex)"))
+    assert f"stays on {teacher}" in other
+
+
 @pytest.mark.parametrize(
     ("captures", "days", "line"),
     [

@@ -27,10 +27,10 @@ def _example(db, tid: int) -> str:
     return text[:50] + ("…" if len(text) > 50 else "")
 
 
-def _state(db, r, need: int) -> tuple[str, str]:
+def _state(db, r, need: int) -> tuple[str, str | Text]:
     """(match, status) columns."""
     if r["name"] == tasks.OTHER:
-        return "—", f"stays on {tasks.teacher(db, r['id'])}"
+        return "—", Text(f"stays on {tasks.teacher(db, r['id'])}")
     e = evals.latest(db, r["id"])
     match = f"{e['match_score']:.0%}" if e else "—"
     if r["status"] == "live":
