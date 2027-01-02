@@ -595,6 +595,35 @@ def test_eval_cli_shows_scores_and_samples(env, monkeypatch):
     assert "READY → distill approve" in r.output
 
 
+def test_eval_cli_rerun_refreshes_saved_result(env, monkeypatch):
+    db, _cfg, tid, _sent = env
+    monkeypatch.setattr(evals.engine, "tokenizer", lambda repo: Tok())
+    monkeypatch.setattr(evals.tasks, "embed", emb)
+    monkeypatch.setattr(evals.engine, "generate", gen_with("Fix first"))
+    runner = CliRunner()
+    args = ["eval", "commit-message"]
+
+    first = runner.invoke(app, args)
+    assert first.exit_code == 0, first.output
+    assert "Fix first" in first.output
+    saved = evals.latest(db, tid)
+    assert saved is not None
+
+    monkeypatch.setattr(evals.engine, "generate", gen_with("Fix second"))
+    cached = runner.invoke(app, args)
+    assert cached.exit_code == 0, cached.output
+    assert "Fix first" in cached.output and "Fix second" not in cached.output
+    assert evals.latest(db, tid)["id"] == saved["id"]
+
+    rerun = runner.invoke(app, [*args, "--rerun"])
+    assert rerun.exit_code == 0, rerun.output
+    assert "Fix second" in rerun.output and "Fix first" not in rerun.output
+    refreshed = evals.latest(db, tid)
+    assert refreshed is not None
+    assert refreshed["id"] != saved["id"]
+    assert refreshed["run_id"] == saved["run_id"]
+
+
 @pytest.mark.parametrize(
     ("answer", "verdict"),
     [("Fix sample-913", "READY"), ("Update sample-913", "no better than the untrained model")],
