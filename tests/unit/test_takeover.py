@@ -299,7 +299,10 @@ def test_hook_failure_leaves_message_alone(repo, tmp_path):
     (repo / "a.txt").write_text("x\n")
     git(repo, "add", "a.txt")
     p = subprocess.run(
-        ["git", "commit", "-q"], check=False, env={**os.environ, "GIT_EDITOR": "true"}, capture_output=True
+        ["git", "commit", "-q"],
+        check=False,
+        env={**os.environ, "GIT_EDITOR": "true", "LC_ALL": "C"},
+        capture_output=True,
     )
     assert p.returncode != 0  # git's own "empty message" abort, not a hook crash
     assert b"empty commit message" in p.stderr.lower() or b"aborting" in p.stderr.lower()
